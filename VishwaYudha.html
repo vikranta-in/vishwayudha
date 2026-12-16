@@ -1,0 +1,812 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>VishwaYudha</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: command-room. Wide world cartogram left, intel rail right; stacks on phones. */
+:root{
+  --bg:#0a1017; --panel:#111a24; --panel2:#16222f; --line:#233447;
+  --fg:#e7eef6; --muted:#8fa0b4; --accent:#f0b43c; --neutral:#26323f;
+  --p0:#34d3ff; --p1:#ff5f78; --p2:#79e08a; --p3:#b790ff; --p4:#ffa64d; --p5:#f2e55c; --p6:#ff8fd6; --p7:#c3cfdb;
+  --sea:#0c1620; --land0:#1a2733; --border:#0a1017; --good:#79e08a; --bad:#ff5f78;
+  --display:"Chakra Petch","Arial Narrow",system-ui,sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:14px}
+body{margin:0;padding-block:12px 28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);margin:0;font-weight:600;letter-spacing:.02em}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-bottom:12px}
+.brand{font-size:22px;text-transform:uppercase;letter-spacing:.12em}
+.brand span{color:var(--accent)}
+.hud{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-left:auto}
+.pill{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 10px;font-family:var(--mono);font-size:13px;white-space:nowrap}
+.btn{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:6px 12px}
+.btn:hover{border-color:var(--accent)}
+.btn.on{background:var(--accent);color:#1a1200;border-color:var(--accent);font-weight:600}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;align-items:start}
+@media (max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+.mapwrap{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px}
+canvas{display:block;width:100%;height:auto;border-radius:6px;touch-action:none;cursor:pointer}
+.zoom{position:absolute;right:16px;bottom:16px;display:flex;gap:6px}
+.banner{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:rgba(10,16,23,.92);border:1px solid var(--accent);border-radius:8px;padding:8px 14px;text-align:center;max-width:90%;pointer-events:none}
+.banner b{font-family:var(--display);color:var(--accent);letter-spacing:.06em}
+.rail{display:flex;flex-direction:column;gap:12px;min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0}
+.card h2{font-size:13px;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);margin-bottom:8px}
+.score{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:4px 8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.score:first-of-type{border-top:0}
+.dot{width:12px;height:12px;border-radius:3px}
+.score .nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.score .nm small{color:var(--muted);font-weight:400}
+.score .n{font-family:var(--mono);font-size:13px}
+.score .sub{grid-column:2/4;font-family:var(--mono);font-size:11.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:2px 12px}
+.score.out{opacity:.4}
+.bar{height:8px;border-radius:4px;overflow:hidden;display:flex;background:var(--neutral)}
+.bar i{display:block;height:100%}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:13px;margin:8px 0}
+.kv dt{color:var(--muted)} .kv dd{margin:0;font-family:var(--mono);text-align:right}
+.legend{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:11.5px;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}
+.help{font-size:12.5px;color:var(--muted);line-height:1.5}
+.help b{color:var(--fg);font-weight:500}
+.tabs{display:flex;gap:6px;margin-bottom:8px}
+.demo{display:grid;gap:8px}
+.demo .row{display:grid;grid-template-columns:70px minmax(0,1fr);gap:8px;align-items:center;font-size:12px}
+.over{position:fixed;inset:0;background:rgba(5,8,12,.8);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
+.over[hidden]{display:none!important}
+.modal{background:var(--panel);border:1px solid var(--accent);border-radius:12px;padding:20px;max-width:440px;width:100%}
+.modal h2{font-size:24px;margin-bottom:8px}
+.modal ol{padding-left:20px;margin:10px 0;line-height:1.6}
+.modal{max-width:580px;max-height:92vh;overflow:auto}
+.regions{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin:12px 0}
+.reg{text-align:left;display:flex;flex-direction:column;gap:2px;padding:8px 10px}
+.reg small{color:var(--muted);font-size:11.5px}
+.reg.on small{color:#3a2a00}
+.pcount{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.seg{display:flex;gap:6px}
+.note{font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.5}
+</style>
+
+<div class="top">
+  <h1 class="brand">Vishwa<span>Yudha</span></h1>
+  <div class="hud">
+    <span class="pill" id="clock" title="Time elapsed">00:00</span>
+    <button class="btn" id="spd1">1x</button><button class="btn" id="spd2">2x</button><button class="btn" id="spd3">4x</button>
+    <button class="btn" id="pauseBtn">Pause</button><button class="btn" id="sndBtn">Sound on</button>
+    <button class="btn" id="newBtn">New game</button>
+  </div>
+</div>
+
+<div class="main">
+  <div class="mapwrap">
+    <canvas id="map" width="1600" height="745" aria-label="World map with real country borders"></canvas><div class="zoom"><button class="btn" id="zin" aria-label="Zoom in">+</button><button class="btn" id="zout" aria-label="Zoom out">&minus;</button><button class="btn" id="zreset">Reset</button></div>
+    <div class="banner" id="banner"></div>
+  </div>
+  <aside class="rail">
+    <section class="card"><h2>Standings</h2><div id="score"></div></section>
+    <section class="card"><h2>Country intel</h2><div id="intel"><p class="help">Hover or tap a country to read its numbers.</p></div></section>
+    <section class="card"><h2>Empire demographics</h2><div class="tabs"><button class="btn on" id="tabRel">Religion</button><button class="btn" id="tabEco">Economy</button></div><div id="demo" class="demo"></div></section>
+    <section class="card"><h2>How to play</h2>
+      <p class="help"><b>Tap your countries</b> to select them (tap again to unselect), then <b>tap a target</b> to send troops. Troops march as a scattered group of small soldier marks, and the number beside the group is the exact troop count. To move troops between your own countries, turn on Reinforce mode or hold Shift. Richer countries grow troops faster. Capture every country in the world to win.</p>
+      <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button class="btn on" id="pct50">Send 50%</button><button class="btn" id="pct100">Send 100%</button><button class="btn" id="selAll">Select all mine</button><button class="btn" id="moveBtn">Reinforce mode</button></div>
+    </section>
+  </aside>
+</div>
+<p class="note" id="mapnote"></p>
+
+<div class="over" id="over" hidden><div class="modal" id="modal"></div></div>
+<script>
+// [id,name,col,row, activeArmy(k), pop(M), GDP($B), defense($B), area(M km2), religion%[Christian,Muslim,Hindu,Buddhist,Other/none]]
+const RAW=[
+["CA","Canada",4,1,68,40,2140,27,9.98,[63,4,2,1,30]],
+["US","United States",4,2,1320,340,28000,880,9.83,[63,1,1,1,34]],
+["MX","Mexico",3,3,280,129,1790,12,1.96,[90,0,0,0,10]],
+["CU","Cuba",5,3,50,11,110,2,0.11,[60,0,0,0,40]],
+["CO","Colombia",6,4,293,52,360,12,1.14,[90,0,0,0,10]],
+["VE","Venezuela",7,4,123,28,100,2,0.92,[88,0,0,0,12]],
+["PE","Peru",6,5,81,34,270,3,1.29,[90,0,0,0,10]],
+["BO","Bolivia",7,6,37,12,45,1,1.10,[90,0,0,0,10]],
+["BR","Brazil",8,5,360,216,2170,23,8.52,[86,0,0,0,14]],
+["CL","Chile",6,7,77,19,340,6,0.76,[85,0,0,0,15]],
+["AR","Argentina",7,7,74,46,640,4,2.78,[82,1,0,0,17]],
+["NO","Norway",16,0,23,5.5,480,8,0.38,[70,3,0,0,27]],
+["SE","Sweden",17,0,15,10.5,590,10,0.45,[60,8,0,0,32]],
+["FI","Finland",18,0,24,5.6,300,6,0.34,[67,1,0,0,32]],
+["GB","United Kingdom",15,1,150,68,3340,75,0.24,[55,7,2,1,35]],
+["DE","Germany",17,1,181,84,4450,67,0.36,[52,7,0,0,41]],
+["PL","Poland",18,1,202,37,810,32,0.31,[91,0,0,0,9]],
+["UA","Ukraine",19,1,900,37,170,60,0.60,[78,1,0,0,21]],
+["FR","France",16,2,203,68,3030,61,0.64,[52,10,0,1,37]],
+["IT","Italy",17,2,165,59,2250,36,0.30,[80,4,0,0,16]],
+["RO","Romania",18,2,71,19,350,7,0.24,[87,0,0,0,13]],
+["ES","Spain",15,2,122,48,1580,25,0.51,[62,3,0,0,35]],
+["GR","Greece",18,3,142,10.4,240,8,0.13,[90,5,0,0,5]],
+["TR","Turkey",19,3,355,85,1110,24,0.78,[1,98,0,0,1]],
+["RU","Russia",20,1,1150,144,2000,109,17.1,[70,10,0,1,19]],
+["KZ","Kazakhstan",21,1,40,20,260,2,2.72,[25,70,0,0,5]],
+["UZ","Uzbekistan",22,2,48,36,90,3,0.45,[4,96,0,0,0]],
+["IR","Iran",21,3,610,89,400,10,1.65,[0,98,0,0,2]],
+["IQ","Iraq",20,3,200,45,250,10,0.44,[1,97,0,0,2]],
+["SA","Saudi Arabia",20,4,257,37,1070,75,2.15,[4,93,1,1,1]],
+["AE","UAE",21,4,63,10,510,22,0.08,[12,76,7,2,3]],
+["IL","Israel",19,4,170,9.8,510,28,0.02,[2,18,0,0,80]],
+["EG","Egypt",18,4,440,112,400,5,1.0,[10,90,0,0,0]],
+["LY","Libya",17,3,40,7,50,3,1.76,[3,97,0,0,0]],
+["DZ","Algeria",16,3,140,46,240,9,2.38,[0,98,0,0,2]],
+["MA","Morocco",15,3,200,37,140,5,0.45,[0,99,0,0,1]],
+["NG","Nigeria",16,4,230,224,370,3,0.92,[46,53,0,0,1]],
+["SD","Sudan",18,5,100,48,35,1,1.86,[3,91,0,0,6]],
+["ET","Ethiopia",19,5,138,126,160,1,1.10,[63,34,0,0,3]],
+["KE","Kenya",19,6,24,55,110,1,0.58,[85,11,1,0,3]],
+["CD","DR Congo",17,6,134,102,65,1,2.34,[95,2,0,0,3]],
+["AO","Angola",16,7,107,36,90,2,1.25,[94,0,0,0,6]],
+["TZ","Tanzania",18,7,27,67,80,1,0.95,[63,34,1,0,2]],
+["ZA","South Africa",17,8,74,60,380,3,1.22,[86,2,2,0,10]],
+["PK","Pakistan",22,3,650,240,340,10,0.88,[2,96,2,0,0]],
+["IN","India",23,3,1450,1430,3900,81,3.29,[2,14,79,1,4]],
+["CN","China",23,2,2035,1410,18000,296,9.6,[2,2,0,18,78]],
+["MN","Mongolia",23,1,10,3.4,19,0.4,1.56,[2,3,0,53,42]],
+["BD","Bangladesh",24,3,163,173,450,4,0.15,[1,91,8,0,0]],
+["MM","Myanmar",24,4,400,55,65,2,0.68,[6,4,1,88,1]],
+["TH","Thailand",24,5,360,71,510,6,0.51,[1,5,0,93,1]],
+["MY","Malaysia",25,5,113,34,400,4,0.33,[9,64,6,19,2]],
+["VN","Vietnam",25,4,482,100,430,6,0.33,[7,1,0,15,77]],
+["ID","Indonesia",25,6,400,278,1400,9,1.9,[10,87,2,1,0]],
+["PH","Philippines",26,5,150,117,440,5,0.30,[92,6,0,0,2]],
+["KP","North Korea",24,2,1280,26,30,5,0.12,[1,0,0,0,99]],
+["KR","South Korea",25,3,500,52,1710,44,0.10,[29,0,0,16,55]],
+["JP","Japan",26,3,247,124,4200,53,0.38,[1,1,0,36,62]],
+["TW","Taiwan",26,4,170,23,790,17,0.04,[5,0,0,21,74]],
+["AU","Australia",26,7,60,27,1700,33,7.69,[44,3,3,3,47]],
+["NZ","New Zealand",27,8,9,5.2,250,3,0.27,[37,1,3,1,58]],
+];
+const RELS=[["Christian","#7aa7ff"],["Muslim","#4ed1a1"],["Hindu","#ffa64d"],["Buddhist","#f0d34c"],["Other / none","#9aa7b6"]];
+const WORLD_AREA=RAW.reduce((s,r)=>s+r[8],0);
+</script>
+<script>
+// Extra playable countries: [id,name,armyK,popM,gdpB,defB,areaM,religion%[Chr,Mus,Hin,Bud,Other]]
+function addRows(a){a.forEach(e=>RAW.push([e[0],e[1],-1,-1,e[2],e[3],e[4],e[5],e[6],e[7]]))}
+const EXTRA=[
+["AF","Afghanistan",150,42,17,1,0.65,[0,99,0,0,1]],["SY","Syria",170,23,20,2,0.19,[3,87,0,0,10]],
+["YE","Yemen",60,34,20,1,0.53,[0,99,0,0,1]],["JO","Jordan",100,11,50,2,0.09,[2,97,0,0,1]],
+["LB","Lebanon",80,5.4,20,3,0.01,[32,67,0,0,1]],["OM","Oman",42,5,110,6,0.31,[5,86,0,0,9]],
+["QA","Qatar",17,3,220,8,0.01,[14,68,0,0,18]],["KW","Kuwait",18,4.3,160,8,0.02,[17,75,0,0,8]],
+["TN","Tunisia",36,12,50,1,0.16,[1,98,0,0,1]],["GH","Ghana",16,34,75,0.4,0.24,[71,20,0,0,9]],
+["CI","Ivory Coast",30,29,80,0.6,0.32,[34,43,0,0,23]],["SN","Senegal",14,18,30,0.4,0.20,[5,95,0,0,0]],
+["CM","Cameroon",14,28,45,0.6,0.48,[70,24,0,0,6]],["UG","Uganda",45,49,50,1,0.24,[84,14,0,0,2]],
+["ZW","Zimbabwe",29,16,35,0.4,0.39,[85,1,0,0,14]],["ZM","Zambia",16,20,28,0.3,0.75,[95,1,1,0,3]],
+["MZ","Mozambique",11,34,20,0.2,0.80,[56,18,0,0,26]],["MG","Madagascar",14,31,17,0.2,0.59,[85,3,0,0,12]],
+["TD","Chad",34,19,13,0.3,1.28,[41,52,0,0,7]],["ML","Mali",26,23,20,0.7,1.24,[3,95,0,0,2]],
+["NE","Niger",28,27,17,0.4,1.27,[1,99,0,0,0]],["SS","South Sudan",185,12,6,0.2,0.64,[60,6,0,0,34]],
+["SO","Somalia",20,18,12,0.4,0.64,[0,99,0,0,1]],["NA","Namibia",13,2.6,12,0.5,0.82,[90,1,0,0,9]],
+["NP","Nepal",96,30,40,0.4,0.15,[2,5,81,9,3]],["LK","Sri Lanka",200,22,85,2,0.07,[7,10,13,70,0]],
+["KH","Cambodia",124,17,40,1,0.18,[1,2,0,97,0]],["LA","Laos",29,7.5,15,0.2,0.24,[2,0,0,66,32]],
+["KG","Kyrgyzstan",20,7,14,0.5,0.20,[9,90,0,0,1]],["TJ","Tajikistan",16,10,12,0.5,0.14,[2,96,0,0,2]],
+["TM","Turkmenistan",36,6.5,60,0.5,0.49,[7,93,0,0,0]],["AZ","Azerbaijan",66,10,70,3,0.09,[3,97,0,0,0]],
+["GE","Georgia",20,3.7,30,0.5,0.07,[84,11,0,0,5]],["AM","Armenia",45,3,25,1.6,0.03,[93,0,0,0,7]],
+["BY","Belarus",48,9.1,70,1.5,0.21,[75,1,0,0,24]],["CZ","Czechia",24,10.5,350,5,0.08,[47,0,0,0,53]],
+["HU","Hungary",28,9.6,210,4,0.09,[75,0,0,0,25]],["AT","Austria",23,9,520,4,0.08,[75,8,0,0,17]],
+["CH","Switzerland",21,8.8,900,6,0.04,[67,6,0,0,27]],["NL","Netherlands",42,17.8,1100,16,0.04,[43,5,0,0,52]],
+["BE","Belgium",26,11.7,630,7,0.03,[55,7,0,0,38]],["PT","Portugal",27,10.4,290,6,0.09,[85,0,0,0,15]],
+["DK","Denmark",17,5.9,400,7,0.04,[72,5,0,0,23]],["IE","Ireland",8,5.2,550,1.4,0.07,[88,1,0,0,11]],
+["SK","Slovakia",15,5.4,130,2.5,0.05,[62,0,0,0,38]],["BG","Bulgaria",30,6.8,100,2.5,0.11,[82,12,0,0,6]],
+["RS","Serbia",28,6.6,75,1.7,0.09,[85,4,0,0,11]],["HR","Croatia",15,3.9,80,1.5,0.06,[92,1,0,0,7]],
+["LT","Lithuania",24,2.8,80,1.5,0.07,[85,0,0,0,15]],["LV","Latvia",7,1.9,43,1.2,0.06,[60,0,0,0,40]],
+["EE","Estonia",7,1.4,41,1.5,0.05,[30,0,0,0,70]],["EC","Ecuador",40,18,120,3,0.26,[88,0,0,0,12]],
+["UY","Uruguay",23,3.4,80,1,0.18,[47,0,0,0,53]],["PY","Paraguay",14,6.9,45,0.5,0.41,[96,0,0,0,4]],
+["GT","Guatemala",20,18,95,0.4,0.11,[88,0,0,0,12]],["PA","Panama",4,4.5,90,1.5,0.08,[85,0,0,0,15]],
+["DO","Dominican Rep.",56,11,120,1,0.05,[88,0,0,0,12]],["HN","Honduras",15,10,35,0.4,0.11,[89,0,0,0,11]],
+["NI","Nicaragua",12,7,17,0.1,0.13,[85,0,0,0,15]],["SV","El Salvador",25,6.3,35,0.5,0.02,[85,0,0,0,15]]
+];
+addRows(EXTRA);
+</script>
+<script>
+// More countries: [id,name,armyK,popM,gdpB,defB,areaM,religion%[Chr,Mus,Hin,Bud,Other]]
+const EXTRA2=[
+["AL","Albania",8,2.8,23,0.5,0.029,[17,57,0,0,26]],["BA","Bosnia & Herz.",11,3.2,28,0.4,0.051,[52,46,0,0,2]],
+["MK","North Macedonia",8,1.8,16,0.5,0.026,[65,33,0,0,2]],["SI","Slovenia",7,2.1,70,1.2,0.020,[74,4,0,0,22]],
+["MD","Moldova",6,2.6,17,0.1,0.034,[96,0,0,0,4]],["ME","Montenegro",2,0.62,7,0.1,0.014,[75,19,0,0,6]],
+["XK","Kosovo",5,1.8,10,0.1,0.011,[7,93,0,0,0]],["IS","Iceland",1,0.38,32,0.05,0.103,[76,0,0,0,24]],
+["LU","Luxembourg",1,0.67,90,0.6,0.003,[68,3,0,0,29]],["CY","Cyprus",12,1.3,32,0.6,0.009,[73,25,0,0,2]],
+["BT","Bhutan",6,0.78,3,0.03,0.038,[1,1,23,75,0]],["MV","Maldives",4,0.52,7,0.1,0.001,[0,100,0,0,0]],
+["BN","Brunei",7,0.45,15,0.5,0.006,[9,82,0,7,2]],["TL","Timor-Leste",2,1.4,2,0.04,0.015,[97,0,0,0,3]],
+["PG","Papua New Guinea",4,10.3,31,0.2,0.463,[96,0,0,0,4]],["FJ","Fiji",4,0.93,5.6,0.08,0.018,[64,6,28,0,2]],
+["SB","Solomon Islands",1,0.7,1.6,0.03,0.029,[92,0,0,0,8]],["VU","Vanuatu",1,0.33,1.1,0.01,0.012,[93,0,0,0,7]],
+["MR","Mauritania",16,4.9,10,0.2,1.03,[0,100,0,0,0]],["BF","Burkina Faso",11,23,20,0.7,0.274,[26,64,0,0,10]],
+["BJ","Benin",12,13.7,20,0.3,0.115,[50,28,0,0,22]],["TG","Togo",8,9,9,0.3,0.057,[43,14,0,0,43]],
+["GN","Guinea",12,14,24,0.3,0.246,[10,85,0,0,5]],["GW","Guinea-Bissau",4,2.2,2,0.03,0.036,[18,46,0,0,36]],
+["SL","Sierra Leone",9,8.6,7,0.05,0.072,[20,78,0,0,2]],["LR","Liberia",2,5.5,4,0.03,0.111,[86,12,0,0,2]],
+["GM","Gambia",4,2.8,2.3,0.02,0.011,[5,95,0,0,0]],["GA","Gabon",5,2.4,18,0.3,0.268,[82,10,0,0,8]],
+["CG","Rep. of Congo",10,6.1,15,0.2,0.342,[88,2,0,0,10]],["GQ","Equatorial Guinea",3,1.7,12,0.1,0.028,[88,4,0,0,8]],
+["CF","Central African Rep.",10,5.6,3,0.05,0.623,[89,9,0,0,2]],["RW","Rwanda",34,14,14,0.2,0.026,[93,2,0,0,5]],
+["BI","Burundi",30,13.2,3,0.1,0.028,[93,3,0,0,4]],["MW","Malawi",11,21,13,0.1,0.118,[83,14,0,0,3]],
+["BW","Botswana",9,2.7,20,0.6,0.582,[79,1,0,0,20]],["LS","Lesotho",2,2.3,2.4,0.05,0.030,[90,0,0,0,10]],
+["SZ","Eswatini",3,1.2,5,0.06,0.017,[90,2,0,0,8]],["DJ","Djibouti",10,1.1,4,0.1,0.023,[3,94,0,0,3]],
+["ER","Eritrea",200,3.7,2.6,0.2,0.118,[63,36,0,0,1]],["HT","Haiti",1,11.7,20,0.01,0.028,[96,0,0,0,4]],
+["JM","Jamaica",4,2.8,19,0.1,0.011,[68,0,0,0,32]],["BZ","Belize",2,0.41,3,0.03,0.023,[88,0,1,0,11]],
+["CR","Costa Rica",1,5.2,86,0.1,0.051,[83,0,0,0,17]],["BS","Bahamas",2,0.4,15,0.1,0.014,[93,0,0,0,7]],
+["TT","Trinidad & Tobago",4,1.4,28,0.5,0.005,[64,6,18,0,12]],["GY","Guyana",3,0.82,16,0.1,0.215,[64,7,25,0,4]],
+["SR","Suriname",2,0.62,4,0.05,0.164,[52,14,20,0,14]],["GL","Greenland (Denmark)",1,0.06,3.2,0.02,2.166,[96,0,0,0,4]],
+["SG","Singapore",51,5.9,500,12,0.001,[19,16,5,31,29]],["BH","Bahrain",8,1.5,45,1.7,0.001,[9,74,10,1,6]]
+];
+addRows(EXTRA2);
+</script>
+<script>
+(function(){
+const $=s=>document.getElementById(s);
+const CS=getComputedStyle(document.documentElement);
+const cv=n=>CS.getPropertyValue(n).trim();
+const PCOL=[0,1,2,3,4,5,6,7].map(i=>cv("--p"+i));
+const NEUT=cv("--neutral");
+const DATA=new Map(RAW.map(r=>[r[0],r]));
+const L=s=>s.split(" ");
+const REGIONS={
+ world:{name:"Whole world",ids:null},
+ sasia:{name:"Indian subcontinent",ids:L("IN PK BD NP LK BT MV AF")},
+ namerica:{name:"North America",ids:L("CA US MX GL CU GT BZ HN SV NI CR PA JM HT DO BS TT")},
+ samerica:{name:"South America",ids:L("CO VE PE BO BR CL AR EC UY PY GY SR")},
+ europe:{name:"Europe",ids:L("NO SE FI IS GB IE DE PL UA FR IT RO ES PT GR RU BY CZ HU AT CH NL BE DK SK BG RS HR LT LV EE AL BA MK SI MD ME XK LU CY")},
+ africa:{name:"Africa",ids:L("EG LY DZ MA TN NG SD ET KE CD AO TZ ZA GH CI SN CM UG ZW ZM MZ MG TD ML NE SS SO NA MR BF BJ TG GN GW SL LR GM GA CG GQ CF RW BI MW BW LS SZ DJ ER")},
+ mideast:{name:"Middle East",ids:L("TR IR IQ SA AE IL JO LB SY YE OM QA KW BH")},
+ centralasia:{name:"Central Asia & Caucasus",ids:L("KZ UZ TM KG TJ AZ GE AM")},
+ eastasia:{name:"East & Southeast Asia",ids:L("CN JP KR KP MN TW MM TH VN LA KH MY ID PH SG BN TL")},
+ oceania:{name:"Oceania",ids:L("AU NZ PG FJ SB VU")}
+};
+const IND=["Arjun Rao","Priya Nair","Vikram Singh","Ananya Iyer","Rohan Mehta","Kavya Reddy","Aditya Verma","Meera Kapoor"];
+const GLOB=["Marcus Hale","Elena Petrova","Hiro Tanaka","Sofia Alvarez","Liam O'Connor","Amara Okafor","Chen Wei","Lars Eriksen","Fatima Al-Mansour","Diego Ramos","Nadia Haddad","Tomasz Kowalski","Isabella Rossi","Kwame Mensah","Yuki Sato","Hans Becker"];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function botNames(nb){
+  const ni=nb<=4?1+(Math.random()<.5?1:0):2+(Math.random()<.5?1:0);
+  return shuf([...shuf(IND).slice(0,ni),...shuf(GLOB).slice(0,nb-ni)]);
+}
+const first=p=>p.name.split(" ")[0];
+
+/* ---------- geo ---------- */
+let W=1600,H=700;const FEAT=new Map(),LOG=[];
+const mil=la=>1.25*Math.log(Math.tan(Math.PI/4+0.4*la*Math.PI/180));
+const Y0=mil(80),Y1=mil(-57);H=Math.round(W*(Y0-Y1)/(2*Math.PI));
+const pj=(lo,la)=>[(lo+180)/360*W,(Y0-mil(Math.max(-57,Math.min(80,la))))/(Y0-Y1)*H];
+function loadScript(src){return new Promise(res=>{let done=false;const f=ok=>{if(!done){done=true;res(ok)}};
+  const s=document.createElement("script");s.src=src;s.onload=()=>f(true);s.onerror=()=>f(false);setTimeout(()=>f(false),9000);document.head.appendChild(s)})}
+// polys: array of polygons, each an array of rings of [lon,lat]
+function addGeom(id,polys){
+  const path=new Path2D();let best=null,x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  for(const poly of polys)poly.forEach((ring,ri)=>{
+    if(ring.length<3)return;
+    let off=0,prev=ring[0][0];const lons=[];
+    for(const p of ring){const d=p[0]-prev;if(d>180)off-=360;else if(d<-180)off+=360;prev=p[0];lons.push(p[0]+off)}
+    const mid=(Math.min(...lons)+Math.max(...lons))/2,sh=mid>180?-360:mid<-180?360:0;
+    const pts=ring.map((p,k)=>pj(lons[k]+sh,p[1]));
+    let mnx=1e9,mxx=-1e9;for(const p of pts){mnx=Math.min(mnx,p[0]);mxx=Math.max(mxx,p[0])}
+    for(const dx of [0,-W,W]){
+      if(dx===-W&&mxx<=W)continue;if(dx===W&&mnx>=0)continue;
+      path.moveTo(pts[0][0]+dx,pts[0][1]);for(let k=1;k<pts.length;k++)path.lineTo(pts[k][0]+dx,pts[k][1]);path.closePath();
+    }
+    for(const p of pts){x0=Math.min(x0,Math.max(0,p[0]));x1=Math.max(x1,Math.min(W,p[0]));y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])}
+    if(ri===0){let A=0,cx=0,cy=0;for(let k=0;k<pts.length;k++){const p=pts[k],q=pts[(k+1)%pts.length],fc=p[0]*q[1]-q[0]*p[1];A+=fc;cx+=(p[0]+q[0])*fc;cy+=(p[1]+q[1])*fc}
+      A/=2;if(Math.abs(A)>1e-6&&(!best||Math.abs(A)>best.A))best={A:Math.abs(A),cx:cx/(6*A),cy:cy/(6*A)}}
+  });
+  if(!best)return;
+  const old=FEAT.get(id);
+  if(old){path.addPath(old.path);if(old.px>best.A)best={A:old.px,cx:old.cx,cy:old.cy};x0=Math.min(x0,old.bb[0]);y0=Math.min(y0,old.bb[1]);x1=Math.max(x1,old.bb[2]);y1=Math.max(y1,old.bb[3])}
+  FEAT.set(id,{id,path,cx:best.cx,cy:best.cy,px:best.A,bb:[x0,y0,x1,y1]});
+}
+function parseGeoJSON(gj){
+  for(const f of gj.features){
+    const p=f.properties||{},id=String(p.id||f.id||p.iso_a2||p.ISO_A2||p.iso2||"").toUpperCase(),g=f.geometry;
+    if(!id||id==="AQ"||!g)continue;
+    addGeom(id,g.type==="Polygon"?[g.coordinates]:g.type==="MultiPolygon"?g.coordinates:[]);
+  }
+}
+function parseTopo(topo){
+  const tf=topo.transform;
+  const arcs=topo.arcs.map(a=>{let x=0,y=0;return a.map(p=>{if(tf){x+=p[0];y+=p[1];return [x*tf.scale[0]+tf.translate[0],y*tf.scale[1]+tf.translate[1]]}return [p[0],p[1]]})});
+  const ring=idx=>{let pts=[];idx.forEach(i=>{const a=i<0?arcs[~i].slice().reverse():arcs[i];pts=pts.concat(pts.length?a.slice(1):a)});return pts};
+  const geoms=topo.objects[Object.keys(topo.objects)[0]].geometries;
+  for(const g of geoms){
+    const id=ISO3[g.id];if(!id||!g.arcs)continue;
+    const polys=g.type==="Polygon"?[g.arcs]:g.type==="MultiPolygon"?g.arcs:[];
+    addGeom(id,polys.map(poly=>poly.map(ring)));
+  }
+}
+// India's official boundary: all of Jammu & Kashmir (incl. Gilgit-Baltistan, Azad Kashmir) and Ladakh (incl. Aksai Chin).
+// Outer points follow the claimed boundary; the middle stretch runs through Indian territory so it joins the existing outline.
+const KASH_NORTHEAST=[[74.55,37.03],[75.15,37.07],[75.9,36.95],[76.6,36.55],[77.4,36.25],[78.2,36.1],[79.0,36.0],[79.9,35.85],[80.2,35.5],[80.3,35.0],[80.2,34.4],[79.8,33.9],[79.4,33.2],[79.1,32.7]];
+const KASH_INSIDE=[[78.5,32.7],[77.6,33.1],[76.8,33.2],[75.6,33.1],[74.7,32.95]];
+const KASH_WEST=[[74.15,32.78],[73.8,33.0],[73.45,33.35],[73.3,33.75],[73.1,34.1],[73.2,34.5],[73.6,35.05],[73.0,35.35],[72.9,35.85],[72.75,36.3],[73.1,36.7],[73.7,36.9],[74.2,37.0]];
+function addKashmir(){
+  const f=FEAT.get("IN");if(!f)return;
+  const ex=new Path2D(),line=new Path2D();
+  const A=KASH_NORTHEAST.map(q=>pj(q[0],q[1])),B=KASH_INSIDE.map(q=>pj(q[0],q[1])),Cc=KASH_WEST.map(q=>pj(q[0],q[1]));
+  const ring=[...A,...B,...Cc];
+  ex.moveTo(ring[0][0],ring[0][1]);ring.slice(1).forEach(p=>ex.lineTo(p[0],p[1]));ex.closePath();
+  line.moveTo(A[0][0],A[0][1]);A.slice(1).forEach(p=>line.lineTo(p[0],p[1]));
+  line.moveTo(Cc[0][0],Cc[0][1]);Cc.slice(1).forEach(p=>line.lineTo(p[0],p[1]));line.lineTo(A[0][0],A[0][1]);
+  f.ex=ex;f.exLine=line;
+  ring.forEach(p=>{f.bb[0]=Math.min(f.bb[0],p[0]);f.bb[1]=Math.min(f.bb[1],p[1]);f.bb[2]=Math.max(f.bb[2],p[0]);f.bb[3]=Math.max(f.bb[3],p[1])});
+}
+const ISO3=Object.fromEntries(("CAN:CA USA:US MEX:MX CUB:CU COL:CO VEN:VE PER:PE BOL:BO BRA:BR CHL:CL ARG:AR NOR:NO SWE:SE FIN:FI GBR:GB DEU:DE POL:PL UKR:UA FRA:FR ITA:IT ROU:RO ROM:RO ESP:ES GRC:GR TUR:TR RUS:RU KAZ:KZ UZB:UZ IRN:IR IRQ:IQ SAU:SA ARE:AE ISR:IL EGY:EG LBY:LY DZA:DZ MAR:MA NGA:NG SDN:SD ETH:ET KEN:KE COD:CD AGO:AO TZA:TZ ZAF:ZA PAK:PK IND:IN CHN:CN MNG:MN BGD:BD MMR:MM THA:TH MYS:MY VNM:VN IDN:ID PHL:PH PRK:KP KOR:KR JPN:JP TWN:TW AUS:AU NZL:NZ "+
+"AFG:AF SYR:SY YEM:YE JOR:JO LBN:LB OMN:OM QAT:QA KWT:KW TUN:TN GHA:GH CIV:CI SEN:SN CMR:CM UGA:UG ZWE:ZW ZMB:ZM MOZ:MZ MDG:MG TCD:TD MLI:ML NER:NE SSD:SS SDS:SS SOM:SO NAM:NA NPL:NP LKA:LK KHM:KH LAO:LA KGZ:KG TJK:TJ TKM:TM AZE:AZ GEO:GE ARM:AM BLR:BY CZE:CZ HUN:HU AUT:AT CHE:CH NLD:NL BEL:BE PRT:PT DNK:DK IRL:IE SVK:SK BGR:BG SRB:RS HRV:HR LTU:LT LVA:LV EST:EE ECU:EC URY:UY PRY:PY GTM:GT PAN:PA DOM:DO HND:HN NIC:NI SLV:SV "+
+"ALB:AL BIH:BA MKD:MK SVN:SI MDA:MD MNE:ME XKX:XK KOS:XK ISL:IS LUX:LU CYP:CY BTN:BT MDV:MV BRN:BN TLS:TL PNG:PG FJI:FJ SLB:SB VUT:VU MRT:MR BFA:BF BEN:BJ TGO:TG GIN:GN GNB:GW SLE:SL LBR:LR GMB:GM GAB:GA COG:CG GNQ:GQ CAF:CF RWA:RW BDI:BI MWI:MW BWA:BW LSO:LS SWZ:SZ DJI:DJ ERI:ER HTI:HT JAM:JM BLZ:BZ CRI:CR BHS:BS TTO:TT GUY:GY SUR:SR GRL:GL SGP:SG BHR:BH").split(" ").map(s=>s.split(":")));
+async function loadMap(){
+  LOG.length=0;
+  const P="@amcharts/amcharts4-geodata@4.1.31",F="worldIndiaLow.js";
+  for(const base of ["https://cdn.jsdelivr.net/npm/","https://unpkg.com/"]){
+    for(const sub of ["/dist/script/","/"]){
+      const u=base+P+sub+F,ok=await loadScript(u);
+      let g=window.am4geodata_worldIndiaLow;
+      if(!g){const k=Object.keys(window).find(k=>/^am4geodata_/.test(k));if(k)g=window[k]}
+      LOG.push((ok?(g?"loaded ":"no data in "):"failed ")+u);
+      if(g&&g.features){FEAT.clear();try{parseGeoJSON(g)}catch(e){LOG.push("parse error: "+e.message)}if(FEAT.size>=100)return "amcharts"}
+    }
+  }
+  LOG.push("trying Datamaps");
+  const d3ok=await loadScript("https://cdnjs.cloudflare.com/ajax/libs/d3/3.5.17/d3.min.js");
+  const tjok=await loadScript("https://cdnjs.cloudflare.com/ajax/libs/topojson/1.6.19/topojson.min.js");
+  LOG.push((d3ok?"loaded":"failed")+" d3, "+(tjok?"loaded":"failed")+" topojson");
+  for(const u of ["https://cdnjs.cloudflare.com/ajax/libs/datamaps/0.5.10/datamaps.all.min.js","https://cdn.jsdelivr.net/npm/datamaps@0.5.10/dist/datamaps.world.min.js","https://cdn.jsdelivr.net/npm/datamaps@0.5.9/dist/datamaps.world.min.js","https://unpkg.com/datamaps@0.5.10/dist/datamaps.world.min.js","https://unpkg.com/datamaps@0.5.9/dist/datamaps.world.min.js"]){
+    const ok=await loadScript(u),T=window.Datamap&&window.Datamap.prototype.worldTopo;
+    LOG.push((ok?(T?"loaded ":"no world data in "):"failed ")+u);
+    if(T){FEAT.clear();try{parseTopo(T);addKashmir()}catch(e){LOG.push("parse error: "+e.message)}if(FEAT.size>=100)return "datamaps"}
+  }
+  return null;
+}
+
+/* ---------- battle setup ---------- */
+let C=[],BG=[],cfg={region:"world",players:5},G=null,TOTAL=1;
+const U=57;
+function playableIds(region){
+  const ids=REGIONS[region].ids;
+  return [...DATA.keys()].filter(id=>FEAT.has(id)&&(!ids||ids.includes(id)));
+}
+function makeCountries(region){
+  const ids=new Set(playableIds(region));
+  C=[];BG=[];
+  for(const id of ids){
+    const r=DATA.get(id),f=FEAT.get(id);
+    C.push({i:C.length,id,name:r[1],army:r[4],pop:r[5],gdp:r[6],def:r[7],area:r[8],rel:r[9],
+      garrison:Math.max(4,Math.round(Math.pow(r[4],0.6))),cap:Math.round(60+Math.pow(r[4],0.6)*3),rate:0.15+Math.sqrt(r[6])/110,
+      owner:-1,troops:0,occ:0,flash:0,path:f.path,ex:f.ex||null,exLine:f.exLine||null,cx:f.cx,cy:f.cy,px:f.px,bb:f.bb,nb:new Set()});
+  }
+  FEAT.forEach((f,id)=>{if(!ids.has(id))BG.push(f.path)});
+  for(const a of C)for(const b of C)if(a!==b&&a.bb[0]<b.bb[2]+2&&a.bb[2]>b.bb[0]-2&&a.bb[1]<b.bb[3]+2&&a.bb[3]>b.bb[1]-2)a.nb.add(b);
+  TOTAL=C.reduce((s,c)=>s+c.area,0);
+}
+function fitView(){
+  if(cfg.region==="world"||!C.length)return {k:1,x:0,y:0};
+  const x0=Math.min(...C.map(c=>c.bb[0])),y0=Math.min(...C.map(c=>c.bb[1])),x1=Math.max(...C.map(c=>c.bb[2])),y1=Math.max(...C.map(c=>c.bb[3]));
+  const k=Math.max(1,Math.min(12,0.9*Math.min(W/(x1-x0),H/(y1-y0))));
+  return {k,x:W/2-(x0+x1)/2*k,y:H/2-(y0+y1)/2*k};
+}
+const dist=(a,b)=>Math.hypot(a.cx-b.cx,a.cy-b.cy)/U;
+function newGame(){
+  makeCountries(cfg.region);
+  const np=cfg.region==="world"?cfg.players:5;
+  const names=botNames(np-1);
+  C.forEach(c=>{c.troops=c.garrison});
+  G={phase:"pick",t:0,speed:1,paused:false,armies:[],sel:new Set(),pct:0.5,hover:null,focus:null,msgT:0,move:false,
+     view:fitView(),
+     players:[{name:"You",color:PCOL[0],human:true,alive:true},
+       ...names.map((n,k)=>({name:n,color:PCOL[k+1],human:false,alive:true,timer:6+k*1.1,aggr:0.9+Math.random()*0.5}))]};
+  clampView();
+  banner("<b>CHOOSE YOUR COUNTRY</b><br>Tap any country to start. "+(np-1)+" bots take the rest of the board.");
+  refresh();
+}
+function banner(h,secs){$("banner").innerHTML=h;$("banner").style.display=h?"block":"none";if(G)G.msgT=secs||0}
+function say(t){banner(t,3.5)}
+function startAs(i){
+  const me=C[i];me.owner=0;me.troops=Math.round(me.garrison*1.5+25);
+  const taken=[me],pool=C.filter(c=>c!==me);
+  for(let p=1;p<G.players.length;p++){
+    let best=null,bs=-1;
+    for(let k=0;k<30;k++){
+      const c=pool[Math.floor(Math.random()*pool.length)];
+      if(c.owner>=0)continue;
+      const d=Math.min(...taken.map(t=>dist(t,c)));
+      if(d>bs){bs=d;best=c}
+    }
+    if(!best)best=pool.find(c=>c.owner<0);
+    if(!best)continue;
+    best.owner=p;best.troops=Math.round(best.garrison*1.5+25);taken.push(best);
+  }
+  G.phase="play";G.focus=i;banner("");
+  say("<b>"+me.name.toUpperCase()+"</b> is yours. Tap it, then tap a target.");
+}
+function send(src,dst,pct){
+  const n=Math.floor(src.troops*pct);
+  if(n<1||src===dst)return false;
+  src.troops-=n;
+  const m=Math.min(46,Math.max(4,Math.ceil(Math.sqrt(n)*1.7))),sol=[];
+  for(let i=0;i<m;i++){const a=Math.random()*6.283,r=Math.sqrt(Math.random());sol.push({ox:Math.cos(a)*r,oy:Math.sin(a)*r,d:Math.random()*0.22,ph:Math.random()*6.28})}
+  G.armies.push({from:src,to:dst,owner:src.owner,n,t:0,dur:1.2+dist(src,dst)*1.3,sol});
+  return true;
+}
+function arrive(a){
+  const t=a.to;
+  if(t.owner===a.owner){t.troops+=a.n;return}
+  const mult=t.owner>=0?1.15:1,def=t.troops*mult;
+  if(a.n>def){
+    const prev=t.owner;
+    t.owner=a.owner;t.troops=Math.max(1,Math.round(a.n-def));t.occ=20;t.flash=1;
+    if(a.owner===0)sfx.capture();else if(prev===0)sfx.lost();
+    if(a.owner===0||prev===0)say("<b>"+G.players[a.owner].name.toUpperCase()+"</b> captured "+t.name+(prev>=0?" from "+G.players[prev].name:""));
+  }else{t.troops=Math.max(1,Math.round((def-a.n)/mult));t.flash=0.5;if(t.owner===0)sfx.defend();else if(a.owner===0)sfx.repelled()}
+}
+function botThink(p,k){
+  const mine=C.filter(c=>c.owner===k);
+  if(!mine.length)return;
+  let best=null;
+  for(const lim of [4.5,11,40]){
+    if(best)break;
+    for(const s of mine){
+      if(s.troops<18)continue;
+      for(const t of C){
+        if(t.owner===k)continue;
+        const d=dist(s,t);if(d>lim)continue;
+        const inbound=G.armies.filter(a=>a.to===t&&a.owner===k).reduce((x,a)=>x+a.n,0);
+        const need=t.troops*(t.owner>=0?1.15:1)+3-inbound;
+        const adv=(s.troops*0.85)/Math.max(need,1);
+        const score=adv*p.aggr+Math.log(t.gdp+10)*0.12+t.area*0.04-d*0.18+(s.nb.has(t)?0.4:0);
+        if(adv>1.05&&(!best||score>best.score))best={s,t,score,need};
+      }
+    }
+  }
+  if(best){const amt=Math.min(best.s.troops*0.92,best.need*1.25+4);send(best.s,best.t,Math.min(0.92,amt/best.s.troops));return}
+  const full=mine.filter(c=>c.troops>c.cap*0.8).sort((a,b)=>b.troops-a.troops)[0];
+  if(full){
+    const fr=mine.filter(c=>c!==full&&[...c.nb].some(o=>o.owner!==k)).sort((a,b)=>dist(full,a)-dist(full,b))[0];
+    if(fr)send(full,fr,0.6);
+  }
+}
+function step(dt){
+  G.t+=dt;
+  for(const c of C){
+    if(c.owner>=0&&c.troops<c.cap)c.troops=Math.min(c.cap,c.troops+c.rate*dt*(c.occ>0?0.5:1));
+    if(c.occ>0)c.occ-=dt;if(c.flash>0)c.flash=Math.max(0,c.flash-dt*1.5);
+  }
+  for(const a of G.armies)a.t+=dt;
+  const done=G.armies.filter(a=>a.t>=a.dur);
+  G.armies=G.armies.filter(a=>a.t<a.dur);
+  done.forEach(arrive);
+  G.players.forEach((p,k)=>{if(p.human||!p.alive)return;p.timer-=dt;if(p.timer<=0){botThink(p,k);p.timer=1.4+Math.random()*1.4}});
+  G.players.forEach((p,k)=>{p.alive=C.some(c=>c.owner===k)||G.armies.some(a=>a.owner===k)});
+  const o0=C.length?C[0].owner:-1,conquered=o0>=0&&C.every(c=>c.owner===o0);
+  if(!G.players[0].alive||conquered)finish();
+}
+function stats(){
+  return G.players.map((p,k)=>{
+    const s={k,p,n:0,area:0,troops:0,pop:0,gdp:0,def:0,rate:0,rel:[0,0,0,0,0]};
+    for(const c of C){if(c.owner!==k)continue;
+      s.n++;s.area+=c.area;s.troops+=c.troops;s.pop+=c.pop;s.gdp+=c.gdp;s.def+=c.def;s.rate+=c.rate*(c.occ>0?0.5:1);
+      for(let r=0;r<5;r++)s.rel[r]+=c.pop*c.rel[r]/100}
+    s.transit=G.armies.filter(a=>a.owner===k).reduce((x,a)=>x+a.n,0);
+    return s;
+  });
+}
+
+/* ---------- formatting ---------- */
+const cvs=$("map"),ctx=cvs.getContext("2d");
+const fPop=m=>m>=1000?(m/1000).toFixed(2)+"B":(m>=10?Math.round(m):m.toFixed(1))+"M";
+const fGdp=b=>b>=1000?"$"+(b/1000).toFixed(1)+"T":"$"+Math.round(b)+"B";
+const fArmy=k=>k>=1000?(k/1000).toFixed(2)+"M":Math.round(k)+"k";
+const pc=x=>(x*100).toFixed(1)+"%";
+const clk=s=>{s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")};
+const RELS=[["Christian","#7aa7ff"],["Muslim","#4ed1a1"],["Hindu","#ffa64d"],["Buddhist","#f0d34c"],["Other / none","#9aa7b6"]];
+
+/* ---------- drawing ---------- */
+function soldier(x,y,s,col){
+  ctx.fillStyle=col;ctx.strokeStyle="rgba(5,10,16,.9)";ctx.lineWidth=1.1*s;
+  ctx.beginPath();ctx.moveTo(x+1.4*s,y+0.4*s);ctx.lineTo(x+3.6*s,y-3.4*s);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x-2.1*s,y+3.4*s);ctx.lineTo(x,y-1.2*s);ctx.lineTo(x+2.1*s,y+3.4*s);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.arc(x,y-3.3*s,1.7*s,0,6.3);ctx.fill();ctx.stroke();
+}
+function draw(){
+  const v=G.view,k=v.k,s=1/k;
+  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=cv("--sea");ctx.fillRect(0,0,cvs.width,cvs.height);
+  ctx.setTransform(k,0,0,k,v.x,v.y);
+  ctx.lineJoin="round";
+  ctx.fillStyle=cv("--land0");ctx.strokeStyle=cv("--border");ctx.lineWidth=0.7*s;
+  for(const p of BG){ctx.fill(p,"evenodd");ctx.stroke(p)}
+  for(const c of C){
+    const own=c.owner>=0;
+    ctx.globalAlpha=own?(c.occ>0?.72:.92):1;
+    ctx.fillStyle=own?PCOL[c.owner]:NEUT;ctx.fill(c.path,"evenodd");ctx.globalAlpha=1;
+    if(c.flash>0){ctx.fillStyle="rgba(255,255,255,"+(c.flash*.7)+")";ctx.fill(c.path,"evenodd")}
+    ctx.lineWidth=0.9*s;ctx.strokeStyle=cv("--border");ctx.stroke(c.path);
+  }
+  for(const c of C){
+    if(!c.ex)continue;
+    const own=c.owner>=0;
+    ctx.fillStyle=cv("--land0");ctx.fill(c.ex);
+    ctx.globalAlpha=own?(c.occ>0?.72:.92):1;ctx.fillStyle=own?PCOL[c.owner]:NEUT;ctx.fill(c.ex);ctx.globalAlpha=1;
+    if(c.flash>0){ctx.fillStyle="rgba(255,255,255,"+(c.flash*.7)+")";ctx.fill(c.ex)}
+    ctx.lineWidth=0.9*s;ctx.strokeStyle=cv("--border");ctx.stroke(c.exLine);
+  }
+  for(const c of C){
+    const sel=G.sel.has(c),hov=G.hover===c;
+    if(sel||hov){ctx.lineWidth=(sel?3:2)*s;ctx.strokeStyle=sel?"#fff":cv("--accent");ctx.stroke(c.path);if(c.exLine)ctx.stroke(c.exLine)}
+  }
+  for(const a of G.armies){
+    ctx.strokeStyle=PCOL[a.owner];ctx.globalAlpha=.4;ctx.setLineDash([5*s,7*s]);ctx.lineWidth=1.5*s;
+    ctx.beginPath();ctx.moveTo(a.from.cx,a.from.cy);ctx.lineTo(a.to.cx,a.to.cy);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
+  }
+  ctx.textAlign="center";
+  for(const c of C){
+    const own=c.owner>=0,size=Math.sqrt(c.px)*k;
+    if(!(size>26||own&&size>12||G.hover===c||G.sel.has(c)))continue;
+    const fs=Math.max(9,Math.min(15,size*0.26))*s;
+    ctx.font="600 "+fs+"px "+cv("--mono");
+    ctx.lineWidth=3*s;ctx.strokeStyle="rgba(5,10,16,.7)";ctx.fillStyle=own?"#fff":"#dbe5ef";
+    const t=Math.floor(c.troops);ctx.strokeText(t,c.cx,c.cy+fs*0.35);ctx.fillText(t,c.cx,c.cy+fs*0.35);
+  }
+  const now=performance.now()/1000;
+  for(const a of G.armies){
+    const p=a.t/a.dur,R=(6+Math.sqrt(a.sol.length)*2.6)*s,col=PCOL[a.owner];
+    const dx=a.to.cx-a.from.cx,dy=a.to.cy-a.from.cy;
+    for(const q of a.sol){
+      const pi=Math.max(0,Math.min(1,(p-q.d)/0.78)),e=pi<.5?2*pi*pi:1-Math.pow(-2*pi+2,2)/2;
+      const x=a.from.cx+dx*e+q.ox*R,y=a.from.cy+dy*e+q.oy*R+Math.sin(now*9+q.ph)*0.9*s;
+      soldier(x,y,s,col);
+    }
+    const e0=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2,lx=a.from.cx+dx*e0,ly=a.from.cy+dy*e0-R-9*s;
+    ctx.font="700 "+(12*s)+"px "+cv("--mono");ctx.lineWidth=3.5*s;ctx.strokeStyle="rgba(5,10,16,.9)";ctx.fillStyle=col;
+    ctx.strokeText(a.n,lx,ly);ctx.fillText(a.n,lx,ly);
+  }
+}
+
+/* ---------- panels ---------- */
+let tab="rel";
+function relBar(rel,total){const t=total||rel.reduce((a,b)=>a+b,0)||1;
+  return '<div class="bar">'+rel.map((v,i)=>'<i style="width:'+(v/t*100)+'%;background:'+RELS[i][1]+'" title="'+RELS[i][0]+' '+(v/t*100).toFixed(1)+'%"></i>').join("")+'</div>'}
+function legend(){return '<div class="legend">'+RELS.map(r=>'<span><i style="background:'+r[1]+'"></i>'+r[0]+'</span>').join("")+'</div>'}
+function renderIntel(){
+  const c=G.hover||(G.focus!=null?C[G.focus]:null);
+  if(!c){$("intel").innerHTML='<p class="help">Hover or tap a country to read its numbers.</p>';return}
+  const o=c.owner>=0?G.players[c.owner]:null;
+  $("intel").innerHTML='<h3 style="font-size:19px">'+c.name+'</h3>'+
+    '<div class="help" style="margin-top:2px">'+(o?'<span style="color:'+o.color+'">&#9632;</span> Held by '+o.name:'Unclaimed')+' &middot; '+Math.floor(c.troops)+' troops</div>'+
+    '<dl class="kv"><dt>Active army (real)</dt><dd>'+fArmy(c.army)+'</dd><dt>Population</dt><dd>'+fPop(c.pop)+'</dd><dt>GDP</dt><dd>'+fGdp(c.gdp)+'</dd>'+
+    '<dt>Defense budget</dt><dd>'+fGdp(c.def)+'</dd><dt>Land area</dt><dd>'+(c.area>=1?c.area.toFixed(2)+"M":Math.round(c.area*1000)+"k")+' km&sup2;</dd>'+
+    '<dt>Troop growth</dt><dd>+'+c.rate.toFixed(2)+'/s</dd><dt>Garrison cap</dt><dd>'+c.cap+'</dd></dl>'+
+    relBar(c.rel,100)+legend()+'<div class="legend">'+RELS.map((r,i)=>'<span>'+c.rel[i]+'%</span>').join("")+'</div>';
+}
+function renderScore(){
+  const st=stats();
+  let h='<div class="bar" style="margin-bottom:6px">'+st.map(s=>'<i style="width:'+(s.area/TOTAL*100)+'%;background:'+s.p.color+'"></i>').join("")+'</div>';
+  const un=C.filter(c=>c.owner<0).reduce((a,c)=>a+c.area,0);
+  h+='<div class="help" style="margin-bottom:4px">'+REGIONS[cfg.region].name+' &middot; '+C.length+' countries &middot; unclaimed '+pc(un/TOTAL)+' &middot; capture all '+C.length+' to win'+'</div>';
+  [...st].sort((a,b)=>b.area-a.area).forEach(s=>{
+    h+='<div class="score'+(s.p.alive?'':' out')+'"><span class="dot" style="background:'+s.p.color+'"></span><span class="nm">'+s.p.name+(s.k===0?' <small>(you)</small>':'')+'</span><span class="n">'+pc(s.area/TOTAL)+'</span>'+
+      '<span class="sub"><span>'+s.n+' countries</span><span>'+Math.round(s.troops+s.transit)+' troops</span><span>'+fPop(s.pop)+'</span><span>'+fGdp(s.gdp)+'</span></span></div>';
+  });
+  $("score").innerHTML=h;
+}
+function renderDemo(){
+  const st=stats();
+  if(tab==="rel"){
+    $("demo").innerHTML=st.map(s=>'<div class="row"><span style="color:'+s.p.color+'">'+first(s.p)+'</span>'+(s.pop?relBar(s.rel):'<span class="help">no population</span>')+'</div>').join("")+legend();
+  }else{
+    const wg=C.reduce((a,c)=>a+c.gdp,0),wd=C.reduce((a,c)=>a+c.def,0);
+    $("demo").innerHTML=st.map(s=>'<div><div class="row"><span style="color:'+s.p.color+'">'+first(s.p)+'</span><div class="bar"><i style="width:'+(s.gdp/wg*100)+'%;background:'+s.p.color+'"></i></div></div>'+
+      '<div class="help" style="padding-left:78px;font-family:var(--mono);font-size:11.5px">GDP '+fGdp(s.gdp)+' ('+pc(s.gdp/wg)+') &middot; defense '+fGdp(s.def)+' ('+pc(s.def/wd)+') &middot; +'+s.rate.toFixed(1)+' troops/s</div></div>').join("");
+  }
+}
+function refresh(){
+  $("clock").textContent=clk(G.t);renderScore();renderDemo();renderIntel();
+  ["spd1","spd2","spd3"].forEach((id,i)=>$(id).classList.toggle("on",G.speed===[1,2,4][i]));
+  $("pauseBtn").textContent=G.paused?"Resume":"Pause";
+  $("pct50").classList.toggle("on",G.pct===.5);$("pct100").classList.toggle("on",G.pct===1);$("moveBtn").classList.toggle("on",!!G.move);
+}
+function finish(){
+  G.phase="over";
+  const st=[...stats()].sort((a,b)=>b.area-a.area),win=st[0],you=G.players[0].alive?st.findIndex(s=>s.k===0)+1:st.length;
+  $("modal").innerHTML='<h2>'+(win.k===0?'You rule '+REGIONS[cfg.region].name:win.p.name+' wins')+'</h2><p class="help">'+(win.k===0?'You captured all '+C.length+' countries in '+clk(G.t)+'.':!G.players[0].alive?'You were eliminated after '+clk(G.t)+'.':'You finished #'+you+' of '+st.length+'.')+'</p><ol>'+
+    st.map(s=>'<li><b style="color:'+s.p.color+'">'+s.p.name+'</b> &middot; '+pc(s.area/TOTAL)+' of land, '+s.n+' countries, '+fGdp(s.gdp)+' GDP</li>').join("")+'</ol><button class="btn on" id="again">Play again</button>';
+  $("over").hidden=false;$("again").onclick=showSetup;refresh();
+  if(win.k===0){sfx.win();fireworks()}else sfx.lose();
+}
+
+/* ---------- setup screen ---------- */
+function showSetup(){
+  if(G&&G.phase==="play")G.paused=true;
+  const keys=Object.keys(REGIONS);
+  $("modal").innerHTML='<h2>VishwaYudha</h2><p class="help">Choose a battlefield, then pick your starting country on the map. Armies are sized from real active-duty numbers, and richer economies reinforce faster.</p>'+
+    '<div class="regions" id="regions">'+keys.map(k=>'<button class="btn reg'+(cfg.region===k?' on':'')+'" data-k="'+k+'"><b>'+REGIONS[k].name+'</b><small>'+playableIds(k).length+' countries</small></button>').join("")+'</div>'+
+    '<div id="pcount" class="pcount"><span class="help">Players (world only)</span><span class="seg">'+[5,6,7,8].map(n=>'<button class="btn'+(cfg.players===n?' on':'')+'" data-n="'+n+'">'+n+'</button>').join("")+'</span></div>'+
+    '<p class="help" id="pnote"></p><button class="btn on" id="go">Start</button>';
+  const sync=()=>{
+    const w=cfg.region==="world";
+    $("pcount").style.display=w?"flex":"none";
+    $("pnote").textContent=w?"You against "+(cfg.players-1)+" bots.":"Regions are always 5 players: you against 4 bots.";
+    document.querySelectorAll(".reg").forEach(b=>b.classList.toggle("on",b.dataset.k===cfg.region));
+    document.querySelectorAll("#pcount [data-n]").forEach(b=>b.classList.toggle("on",+b.dataset.n===cfg.players));
+  };
+  document.querySelectorAll(".reg").forEach(b=>b.onclick=()=>{cfg.region=b.dataset.k;sync()});
+  document.querySelectorAll("#pcount [data-n]").forEach(b=>b.onclick=()=>{cfg.players=+b.dataset.n;sync()});
+  $("go").onclick=()=>{$("over").hidden=true;newGame()};
+  sync();$("over").hidden=false;
+}
+
+/* ---------- input, zoom, pan ---------- */
+function clampView(){const v=G.view;v.x=Math.min(0,Math.max(cvs.width*(1-v.k),v.x));v.y=Math.min(0,Math.max(cvs.height*(1-v.k),v.y))}
+function toWorld(e){const r=cvs.getBoundingClientRect(),px=(e.clientX-r.left)*cvs.width/r.width,py=(e.clientY-r.top)*cvs.height/r.height;
+  return {px,py,x:(px-G.view.x)/G.view.k,y:(py-G.view.y)/G.view.k}}
+function pick(e){
+  const w=toWorld(e);ctx.setTransform(1,0,0,1,0,0);
+  const hit=c=>ctx.isPointInPath(c.path,w.x,w.y,"evenodd")||(c.ex&&ctx.isPointInPath(c.ex,w.x,w.y));
+  const india=C.find(c=>c.ex);if(india&&hit(india))return india;
+  for(const c of C)if(hit(c))return c;
+  let best=null,bd=1e9;for(const c of C){const d=Math.hypot(c.cx-w.x,c.cy-w.y);if(d<bd){bd=d;best=c}}
+  return bd<12/G.view.k?best:null;
+}
+function zoomAt(f,px,py){const v=G.view,nk=Math.max(1,Math.min(14,v.k*f)),r=nk/v.k;v.x=px-(px-v.x)*r;v.y=py-(py-v.y)*r;v.k=nk;clampView()}
+let drag=null;
+cvs.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY,vx:G.view.x,vy:G.view.y,moved:false};cvs.setPointerCapture(e.pointerId)});
+cvs.addEventListener("pointermove",e=>{
+  if(drag){const r=cvs.getBoundingClientRect(),dx=(e.clientX-drag.x)*cvs.width/r.width,dy=(e.clientY-drag.y)*cvs.height/r.height;
+    if(Math.hypot(dx,dy)>6)drag.moved=true;if(drag.moved){G.view.x=drag.vx+dx;G.view.y=drag.vy+dy;clampView();return}}
+  const c=pick(e);if(c!==G.hover){G.hover=c;renderIntel()}});
+cvs.addEventListener("pointerleave",()=>{G.hover=null;renderIntel()});
+cvs.addEventListener("pointerup",e=>{
+  const was=drag;drag=null;if(was&&was.moved)return;
+  const c=pick(e);if(!c)return;
+  G.hover=c;G.focus=c.i;
+  if(G.phase==="pick"){startAs(c.i);sfx.start();refresh();return}
+  if(G.phase!=="play")return;
+  const reinforce=e.shiftKey||G.move;
+  if(c.owner===0&&!(reinforce&&G.sel.size&&!G.sel.has(c))){G.sel.has(c)?G.sel.delete(c):G.sel.add(c)}
+  else if(G.sel.size){let sent=0;G.sel.forEach(s=>{if(s.owner===0&&send(s,c,G.pct))sent++});G.sel.clear();if(sent)sfx.send();if(sent)say("Sent "+sent+" "+(sent>1?"armies":"army")+" to <b>"+c.name+"</b>")}
+  refresh();
+});
+cvs.addEventListener("wheel",e=>{e.preventDefault();const w=toWorld(e);zoomAt(e.deltaY<0?1.25:0.8,w.px,w.py)},{passive:false});
+$("zin").onclick=()=>zoomAt(1.5,cvs.width/2,cvs.height/2);
+$("zout").onclick=()=>zoomAt(1/1.5,cvs.width/2,cvs.height/2);
+$("zreset").onclick=()=>{G.view=fitView();clampView()};
+$("selAll").onclick=()=>{if(G.phase!=="play")return;C.forEach(c=>{if(c.owner===0)G.sel.add(c)});refresh()};
+$("pct50").onclick=()=>{G.pct=.5;refresh()};$("pct100").onclick=()=>{G.pct=1;refresh()};
+$("moveBtn").onclick=()=>{G.move=!G.move;refresh()};
+$("spd1").onclick=()=>{G.speed=1;refresh()};$("spd2").onclick=()=>{G.speed=2;refresh()};$("spd3").onclick=()=>{G.speed=4;refresh()};
+$("pauseBtn").onclick=()=>{G.paused=!G.paused;refresh()};
+$("newBtn").onclick=showSetup;
+$("sndBtn").onclick=()=>{muted=!muted;$("sndBtn").textContent=muted?"Sound off":"Sound on";if(!muted){ac();sfx.start()}};
+$("tabRel").onclick=()=>{tab="rel";$("tabRel").classList.add("on");$("tabEco").classList.remove("on");renderDemo()};
+$("tabEco").onclick=()=>{tab="eco";$("tabEco").classList.add("on");$("tabRel").classList.remove("on");renderDemo()};
+
+/* ---------- sound (synthesized, no files) ---------- */
+let AC=null,muted=false;
+function ac(){
+  if(muted)return null;
+  if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}
+  if(AC.state==="suspended")AC.resume().catch(()=>{});
+  return AC;
+}
+function tone(f,t0,dur,type,vol,f2){
+  const a=ac();if(!a)return;const t=a.currentTime+t0,o=a.createOscillator(),g=a.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+0.012);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur+0.05);
+}
+function noise(t0,dur,vol,f1,f2,type){
+  const a=ac();if(!a)return;const t=a.currentTime+t0,n=Math.floor(a.sampleRate*dur),b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);
+  for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
+  const s=a.createBufferSource();s.buffer=b;const fl=a.createBiquadFilter();fl.type=type||"bandpass";
+  fl.frequency.setValueAtTime(f1,t);fl.frequency.exponentialRampToValueAtTime(f2,t+dur);
+  const g=a.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  s.connect(fl);fl.connect(g);g.connect(a.destination);s.start(t);
+}
+const sfx={
+  send(){noise(0,0.28,0.16,350,1500);tone(180,0,0.12,"triangle",0.18,300);tone(240,0.07,0.12,"triangle",0.14,380)},
+  start(){[392,523,659].forEach((f,i)=>tone(f,i*0.08,0.3,"triangle",0.16))},
+  capture(){
+    tone(140,0,0.3,"sine",0.55,45);noise(0,0.18,0.3,2500,400,"lowpass");
+    [523,659,784,1047].forEach((f,i)=>tone(f,0.08+i*0.075,0.38,"triangle",0.2));
+    tone(1568,0.4,0.5,"sine",0.1);tone(2093,0.46,0.5,"sine",0.06);
+  },
+  lost(){
+    tone(95,0,0.6,"sine",0.6,35);noise(0,0.55,0.32,900,90,"lowpass");
+    [0,0.22,0.44].forEach(t=>{tone(466,t,0.18,"sawtooth",0.14,349);tone(233,t,0.18,"square",0.07,175)});
+  },
+  defend(){tone(160,0,0.25,"sine",0.5,60);noise(0,0.1,0.25,3000,1200);tone(1200,0.03,0.18,"square",0.05,900)},
+  repelled(){tone(330,0,0.35,"sawtooth",0.1,110);noise(0,0.3,0.12,1200,200,"lowpass")},
+  win(){
+    const n=[[523,0,0.18],[523,0.16,0.18],[523,0.32,0.18],[659,0.5,0.3],[587,0.85,0.18],[659,1.05,0.18],[784,1.25,0.7],[1047,1.9,0.9]];
+    n.forEach(([f,t,d])=>{tone(f,t,d,"square",0.11);tone(f*1.5,t,d,"triangle",0.1);tone(f/2,t,d,"triangle",0.12)});
+    noise(1.9,1.2,0.12,6000,2000);tone(130,1.9,1,"sine",0.4,60);
+  },
+  lose(){[392,311,262,196].forEach((f,i)=>tone(f,i*0.32,0.6,"sawtooth",0.12,f*0.97));noise(0,1.3,0.06,600,80,"lowpass")}
+};
+document.addEventListener("pointerdown",()=>{ac()});
+
+/* ---------- Diwali fireworks ---------- */
+sfx.rocket=function(){tone(480,0,0.65,"sine",0.05,2300);noise(0,0.6,0.045,1200,4500)};
+sfx.boom=function(big){tone(big?105:150,0,0.55,"sine",big?0.5:0.34,36);noise(0,big?0.75:0.5,big?0.4:0.28,3500,180,"lowpass");noise(0.04,0.5,0.1,9000,3000,"highpass")};
+sfx.crackers=function(n){for(let i=0;i<n;i++)noise(i*(0.04+Math.random()*0.06),0.035,0.22,5200,1500)};
+function fireworks(){
+  if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches){sfx.crackers(16);return}
+  const el=document.createElement("canvas");el.style.cssText="position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:40";
+  document.body.appendChild(el);
+  const dpr=Math.min(2,window.devicePixelRatio||1),w=el.width=Math.round(innerWidth*dpr),h=el.height=Math.round(innerHeight*dpr),c=el.getContext("2d");
+  const cols=["#ffd166","#ff9f1c","#ff5d5d","#ff3d8b","#7cff6b","#ffffff","#ffe9a8","#ff7b00","#47d6ff"],gold=["#ffd166","#ffb703","#ff9f1c","#ffe9a8"];
+  const pick=a=>a[Math.floor(Math.random()*a.length)];
+  const rockets=[],ps=[],glows=[];let start=performance.now(),last=start,nextLaunch=0.2,finale=0,lastWhistle=-1,chakA=0;
+  const spark=(x,y,vx,vy,col,decay,size,flick)=>ps.push({x,y,vx,vy,col,life:1,decay,size:size*dpr,flick});
+  function launch(big){
+    const tx=w*(0.12+Math.random()*0.76),ty=h*(0.13+Math.random()*0.35);
+    rockets.push({x:tx+(Math.random()-.5)*80*dpr,y:h+8*dpr,vx:(Math.random()-.5)*0.6*dpr,vy:-Math.sqrt(2*0.22*dpr*(h-ty)),col:pick(cols),big});
+  }
+  function burst(x,y,col,big){
+    const type=Math.floor(Math.random()*5),n=Math.round((big?150:95)+Math.random()*40),k=big?1.25:1;
+    glows.push({x,y,r:(big?170:120)*dpr,life:1,col});
+    sfx.boom(big);
+    for(let i=0;i<n;i++){
+      const a=Math.random()*6.283;
+      if(type===0)spark(x,y,Math.cos(a)*(1.5+Math.random()*4.6)*dpr*k,Math.sin(a)*(1.5+Math.random()*4.6)*dpr*k,col,0.011+Math.random()*0.008,2);
+      else if(type===1){const s=5.2*dpr*k;spark(x,y,Math.cos(a)*s,Math.sin(a)*s,col,0.013,2.2)}
+      else if(type===2)spark(x,y,Math.cos(a)*(1+Math.random()*5)*dpr*k,Math.sin(a)*(1+Math.random()*5)*dpr*k,i%3?col:pick(gold),0.008,2.4,true);
+      else if(type===3){const s=(1+Math.random()*3.6)*dpr*k;spark(x,y,Math.cos(a)*s,Math.sin(a)*s-0.8*dpr,pick(gold),0.007,2.2)}
+      else{const s=(2+Math.random()*4)*dpr*k;spark(x,y,Math.cos(a)*s,Math.sin(a)*s,i%2?"#ffffff":col,0.012+Math.random()*0.01,1.8,true)}
+    }
+    if(big)for(let i=0;i<40;i++){const a=Math.random()*6.283,s=(6+Math.random()*3)*dpr;spark(x,y,Math.cos(a)*s,Math.sin(a)*s,"#ffffff",0.03,1.6)}
+  }
+  sfx.crackers(20);
+  (function tick(now){
+    const t=(now-start)/1000,f=Math.min(3,(now-last)/16.67);last=now;
+    if(t<8&&t>=nextLaunch){launch(false);nextLaunch=t+0.3+Math.random()*0.4}
+    if(t>=8&&finale<10&&t>=8+finale*0.13){launch(true);finale++;if(finale===1)sfx.crackers(30)}
+    // anar (flower pots) and chakri
+    if(t>0.3&&t<6.5)for(const fx of [0.16,0.84])for(let i=0;i<5;i++){const a=-Math.PI/2+(Math.random()-.5)*0.7,s=(5+Math.random()*5)*dpr;spark(w*fx,h-6*dpr,Math.cos(a)*s,Math.sin(a)*s,pick(gold),0.022,1.7,true)}
+    if(t>1.5&&t<5.5){chakA+=0.55*f;for(let i=0;i<4;i++){const a=chakA+i*1.57,cx=w*0.5,cy=h*0.8;spark(cx+Math.cos(a)*16*dpr,cy+Math.sin(a)*16*dpr,Math.cos(a+1.57)*4.2*dpr,Math.sin(a+1.57)*4.2*dpr,i%2?"#ffffff":"#ffb703",0.035,1.5)}}
+    c.globalCompositeOperation="destination-out";c.fillStyle="rgba(0,0,0,"+Math.min(0.5,0.17*f)+")";c.fillRect(0,0,w,h);
+    c.globalCompositeOperation="lighter";
+    for(let i=rockets.length-1;i>=0;i--){
+      const r=rockets[i];r.x+=r.vx*f;r.y+=r.vy*f;r.vy+=0.22*dpr*f;
+      if(t-lastWhistle>0.25&&r.y>h*0.9){sfx.rocket();lastWhistle=t}
+      spark(r.x,r.y,(Math.random()-.5)*0.5*dpr,0.6*dpr,"#ffcf70",0.06,1.4);
+      c.globalAlpha=1;c.fillStyle="#fff2c4";c.beginPath();c.arc(r.x,r.y,2.2*dpr,0,6.3);c.fill();
+      if(r.vy>=-0.8*dpr){burst(r.x,r.y,r.col,r.big);rockets.splice(i,1)}
+    }
+    for(let i=glows.length-1;i>=0;i--){const g=glows[i];g.life-=0.06*f;if(g.life<=0){glows.splice(i,1);continue}
+      c.globalAlpha=0.16*g.life;c.fillStyle=g.col;c.beginPath();c.arc(g.x,g.y,g.r*(1.2-g.life*0.4),0,6.3);c.fill()}
+    for(let i=ps.length-1;i>=0;i--){
+      const p=ps[i];p.vx*=Math.pow(0.985,f);p.vy=p.vy*Math.pow(0.985,f)+0.045*dpr*f;p.x+=p.vx*f;p.y+=p.vy*f;p.life-=p.decay*f;
+      if(p.life<=0||p.y>h+20*dpr){ps.splice(i,1);continue}
+      c.globalAlpha=Math.max(0,p.life)*(p.flick&&Math.random()<0.35?0.3:1);c.fillStyle=p.col;
+      c.beginPath();c.arc(p.x,p.y,p.size*(0.5+p.life*0.6),0,6.3);c.fill();
+    }
+    c.globalAlpha=1;c.globalCompositeOperation="source-over";
+    if(t<11.5||ps.length||rockets.length)requestAnimationFrame(tick);else el.remove();
+  })(start);
+}
+
+/* ---------- loop and boot ---------- */
+let last=performance.now(),acc=0;
+function frame(now){
+  const dt=Math.min(0.1,(now-last)/1000);last=now;
+  if(G.phase==="play"&&!G.paused)step(dt*G.speed);
+  if(G.msgT>0){G.msgT-=dt;if(G.msgT<=0&&G.phase==="play")banner("")}
+  acc+=dt;if(acc>.25){acc=0;if(G.phase!=="over")refresh()}
+  draw();requestAnimationFrame(frame);
+}
+async function boot(){
+  $("modal").innerHTML='<h2>VishwaYudha</h2><p class="help">Loading the world map...</p>';$("over").hidden=false;
+  let src=null;try{src=await loadMap()}catch(e){LOG.push("error: "+e.message)}
+  if(!src||FEAT.size<100){
+    $("modal").innerHTML='<h2>Map did not load</h2><p class="help">The country borders come from public map libraries and none of them could be reached. Check your connection and try again.</p><button class="btn on" id="retry">Try again</button><pre class="note" style="white-space:pre-wrap;word-break:break-all;font-family:var(--mono)">'+LOG.map(l=>l.replace(/&/g,"&amp;").replace(/</g,"&lt;")).join("\n")+'</pre>';
+    $("retry").onclick=boot;return;
+  }
+  cvs.width=W;cvs.height=H;
+  $("mapnote").textContent="Borders follow India's official map, with all of Jammu & Kashmir and Ladakh shown as part of India. Scroll or use +/- to zoom, drag to pan. Army, population, GDP, defense budget, area and religion figures are rounded approximations from public sources (IISS, SIPRI, World Bank, Pew), not live data.";
+  newGame();showSetup();
+  if(!window.__started){window.__started=true;requestAnimationFrame(frame)}
+  window.__vy={LOG,get C(){return C},stats,get G(){return G},cfg,newGame,startAs,send,step,FEAT,REGIONS,botNames,playableIds};
+}
+boot();
+})();
+</script>
+
+</body></html>
